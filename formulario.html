@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulário de Cadastro - RRP Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="form-layout-container">
+        <div class="sidebar-info-panel">
+            <h3>Sobre a Plataforma</h3>
+            <p class="company-desc"><strong>Quem sou:</strong> Rafael Ribeiro Pelentir, desenvolvedor especialista em arquitetura de dados profissionais.</p>
+            
+            <div class="summary-plan-card">
+                <h4>Plano Selecionado: <span id="checkout-plan-title">Carregando...</span></h4>
+                <div class="summary-price">Valor: R$ <span id="checkout-plan-value">0,00</span></div>
+            </div>
+
+            <div class="rules-box">
+                <h5>⚙️ Informações:</h5>
+                <p>• Entrega: <strong>Em até 6 dias úteis</strong></p>
+                <p>• Pagamento: <strong>Somente via PIX</strong></p>
+            </div>
+        </div>
+
+        <div class="main-form-panel">
+            <h3>Insira suas informações profissionais</h3>
+            <form onsubmit="finalizarPedido(event)">
+                <label>Sua Área de Atuação Desejada</label>
+                <input type="text" id="input-user-area" placeholder="Ex: Desenvolvedor Front-End" required>
+
+                <label>Suas Experiências e Competências</label>
+                <textarea id="textarea-user-history" rows="8" placeholder="Digite seu histórico profissional..." required></textarea>
+
+                <button type="submit" class="btn-checkout-submit">COMPRAR CURRÍCULO</button>
+            </form>
+
+            <div id="dynamic-support-notice" class="support-action-box hidden-element">
+                <span class="pulse-indicator">●</span>
+                <p class="notice-alert-text">Agora só falar com o Rafael no suporte!</p>
+                <a id="direct-whatsapp-action" href="#" target="_blank" class="whatsapp-redirect-btn">Falar com Rafael no WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Recupera o plano que veio da aba anterior
+        const nomePlano = localStorage.getItem('rrp_plano_nome');
+        const precoPlano = parseFloat(localStorage.getItem('rrp_plano_preco'));
+
+        document.getElementById('checkout-plan-title').innerText = nomePlano;
+        document.getElementById('checkout-plan-value').innerText = precoPlano.toFixed(2).replace('.', ',');
+
+        function finalizarPedido(event) {
+            event.preventDefault();
+            const usuario = JSON.parse(localStorage.getItem('rrp_usuario_atual')) || {};
+            const area = document.getElementById('input-user-area').value;
+            const historico = document.getElementById('textarea-user-history').value;
+
+            usuario.selectedPlan = nomePlano;
+            usuario.financialValue = precoPlano;
+            usuario.historyDetails = `Área: ${area} | Histórico: ${historico}`;
+
+            // Salva o cliente definitivo no banco global de dados do ADM
+            let bancoGeral = JSON.parse(localStorage.getItem('rrp_storage_database')) || [];
+            bancoGeral.push(usuario);
+            localStorage.setItem('rrp_storage_database', JSON.stringify(bancoGeral));
+
+            // Mostra o aviso do WhatsApp em baixo
+            document.getElementById('dynamic-support-notice').classList.remove('hidden-element');
+            const txt = `Olá Rafael! Concluí o envio dos meus dados no RRP Hub para o plano ${nomePlano}.`;
+            document.getElementById('direct-whatsapp-action').href = `https://whatsapp.com{encodeURIComponent(txt)}`;
+        }
+    </script>
+</body>
+</html>

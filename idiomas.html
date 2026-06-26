@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configurações Globais & Idiomas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="size-medium">
+
+    <div class="auth-card">
+        <h1 class="brand-title">⚙️ CONFIGURAÇÕES</h1>
+        <p class="brand-subtitle">RRP Hub de Carreiras • Central de Preferências</p>
+        
+        <div class="form-wrapper">
+            <!-- SEÇÃO 1: SELEÇÃO DE IDIOMAS FUNCIONAL -->
+            <div class="config-section" style="margin-bottom: 25px;">
+                <label style="display: block; font-size: 14px; margin-bottom: 8px; color: var(--text-silver); font-weight: bold;">🌐 Selecione o Idioma / Select Language:</label>
+                <select id="language-switcher" onchange="aplicarTraducaoGeral(this.value)" style="width: 100%; padding: 12px; background: var(--dark-bg-input); border: 1px solid var(--border-slate); color: white; border-radius: 6px;">
+                    <option value="pt">Português (Brasil)</option>
+                    <option value="en">English (US)</option>
+                    <option value="es">Español (ES)</option>
+                </select>
+            </div>
+
+            <!-- SEÇÃO 2: AJUSTE DE TAMANHO DE TELA / FONTE -->
+            <div class="config-section" style="margin-bottom: 25px;">
+                <label style="display: block; font-size: 14px; margin-bottom: 8px; color: var(--text-silver); font-weight: bold;">📱 Tamanho do Texto do Aplicativo:</label>
+                <select id="font-size-switcher" onchange="alterarTamanhoDaFonte(this.value)" style="width: 100%; padding: 12px; background: var(--dark-bg-input); border: 1px solid var(--border-slate); color: white; border-radius: 6px;">
+                    <option value="small">Pequeno (Compacto)</option>
+                    <option value="medium" selected>Médio (Padrão)</option>
+                    <option value="large">Grande (Ampliado)</option>
+                </select>
+            </div>
+
+            <!-- SEÇÃO 3: DETALHES INFORMATIVOS SOBRE O APP -->
+            <div class="about-box" style="background: var(--dark-bg-main); border: 1px solid var(--border-slate); padding: 15px; border-radius: 6px; margin-bottom: 25px;">
+                <h5 id="txt-about-title" style="color: #f0f6fc; margin-bottom: 6px; font-size: 14px;">ℹ️ Sobre o Aplicativo</h5>
+                <p id="txt-about-desc" style="font-size: 12.5px; color: var(--text-silver); line-height: 1.5;">O RRP Hub de Carreiras utiliza algoritmos inteligentes e layouts modernos com foco em alta conversão para estruturar e otimizar o seu perfil perante os recrutadores industriais.</p>
+                <p style="font-size: 11px; color: var(--cyan-primary); margin-top: 8px; text-align: right;">Versão 3.1.0 • © Rafael Ribeiro Pelentir</p>
+            </div>
+
+            <div class="admin-divider" style="height: 1px; background: var(--border-slate); margin: 20px 0;"></div>
+
+            <!-- BOTÕES DE NAVEGAÇÃO ENTRE ABAS FISICAS -->
+            <button class="btn-submit" onclick="window.location.href='index.html'" style="margin-bottom: 12px; background-color: var(--cyan-primary);" id="btn-back-main">Voltar para o Login</button>
+            <button class="btn-submit btn-admin-color" onclick="window.location.href='login-adm.html'" style="background-color: #da3637;" id="btn-goto-adm">Acessar Área Restrita ADM</button>
+        </div>
+    </div>
+
+    <!-- INTELIGÊNCIA COMPARTILHADA DA PÁGINA DE IDIOMAS -->
+    <script>
+        // Dicionário nativo para tradução mecânica instantânea de textos fixos
+        const bancoTraducoes = {
+            pt: {
+                title: "ℹ️ Sobre o Aplicativo",
+                desc: "O RRP Hub de Carreiras utiliza algoritmos inteligentes e layouts modernos com foco em alta conversão para estruturar e otimizar o seu perfil perante os recrutadores industriais.",
+                btnBack: "Voltar para o Login",
+                btnAdm: "Acessar Área Restrita ADM"
+            },
+            en: {
+                title: "ℹ️ About the App",
+                desc: "The RRP Hub de Carreiras uses intelligent algorithms and modern high-conversion layouts to structure and optimize your profile for industrial recruiters.",
+                btnBack: "Back to Login",
+                btnAdm: "Access Restricted ADM Area"
+            },
+            es: {
+                title: "ℹ️ Sobre la Aplicación",
+                desc: "El RRP Hub de Carreiras utiliza algoritmos inteligentes y diseños modernos de alta conversión para estructurar y optimizar su perfil ante los reclutadores industriales.",
+                btnBack: "Volver al Login",
+                btnAdm: "Acceder al Área Restringida ADM"
+            }
+        };
+
+        // Aplica e salva a preferência de idioma na memória local para todas as abas
+        function aplicarTraducaoGeral(idioma) {
+            localStorage.setItem('rrp_idioma_preferido', idioma);
+            
+            const txt = bancoTraducoes[idioma] || bancoTraducoes.pt;
+            document.getElementById('txt-about-title').innerText = txt.title;
+            document.getElementById('txt-about-desc').innerText = txt.desc;
+            document.getElementById('btn-back-main').innerText = txt.btnBack;
+            document.getElementById('btn-goto-adm').innerText = txt.btnAdm;
+        }
+
+        // Aplica e salva o tamanho da fonte do layout
+        function alterarTamanhoDaFonte(tamanho) {
+            localStorage.setItem('rrp_tamanho_fonte', tamanho);
+            document.body.className = ''; // Reseta classes antigas
+            
+            if (tamanho === 'small') document.body.className = 'size-small';
+            else if (tamanho === 'large') document.body.className = 'size-large';
+            else document.body.className = 'size-medium';
+        }
+
+        // Recupera as configurações que o usuário salvou anteriormente ao abrir a aba
+        document.addEventListener("DOMContentLoaded", () => {
+            const idiomaSalvo = localStorage.getItem('rrp_idioma_preferido') || 'pt';
+            const fonteSalva = localStorage.getItem('rrp_tamanho_fonte') || 'medium';
+            
+            document.getElementById('language-switcher').value = idiomaSalvo;
+            document.getElementById('font-size-switcher').value = fonteSalva;
+            
+            aplicarTraducaoGeral(idiomaSalvo);
+            alterarTamanhoDaFonte(fonteSalva);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Planos - RRP Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="catalog-header">
+        <h1 class="main-title">RAFAEL RIBEIRO</h1>
+        <p class="sub-title">PELENTIR • CURRÍCULOS IA</p>
+    </div>
+
+    <div class="plans-grid">
+        <!-- PLANO SÓCIO DOURADO -->
+        <div class="plan-box socio-card">
+            <div class="vip-ribbon">SÓCIO RECORRENTE</div>
+            <h3 class="plan-name">Plano Sócio 🥇</h3>
+            <div class="plan-price"><span class="currency">R$</span> 16,00<span class="period">/ mês</span></div>
+            <div class="plan-badge-advantages">🥇 <b>Vantagem Suprema:</b> Altere e acrescente tudo o que você quiser no seu próprio currículo de forma ilimitada todos os meses!</div>
+            <ul class="features-list">
+                <li>Seja sócio ativo da nossa plataforma</li>
+                <li>3 Certificados Profissionais a cada 2 semanas</li>
+                <li>Atualizações e revisões livres e ilimitadas</li>
+                <li>Logomarca RRP inclusa sem custos</li>
+            </ul>
+            <button class="btn-select btn-gold-action" onclick="selecionarPlano('Plano Sócio', 16.00)">Selecionar Sócio</button>
+        </div>
+
+        <!-- PLANO SIMPLES -->
+        <div class="plan-box">
+            <h3 class="plan-name">Simples</h3>
+            <div class="plan-price"><span class="currency">R$</span> 8,00</div>
+            <div class="plan-badge-advantages">✓ <b>Vantagem Comercial:</b> Formatação rápida e limpa focado no mercado operacional clássico.</div>
+            <ul class="features-list">
+                <li>Dados básicos completos</li>
+                <li>Até 4 experiências profissionais</li>
+                <li>Logomarca RRP inclusa no documento</li>
+            </ul>
+            <button class="btn-select" onclick="selecionarPlano('Simples', 8.00)">Selecionar</button>
+        </div>
+
+        <!-- PLANO APP CURRÍCULO -->
+        <div class="plan-box highlight-blue">
+            <h3 class="plan-name">App Currículo</h3>
+            <div class="plan-price"><span class="currency">R$</span> 15,00</div>
+            <div class="plan-badge-advantages">⚡ <b>Vantagem de Mercado:</b> Palavras-chave exatas da área Tech para vencer sistemas de triagem robóticos (ATS).</div>
+            <ul class="features-list">
+                <li>Focado em Programação / Mercado Tech</li>
+                <li>Envio automatizado para até 3 lugares</li>
+                <li>Logomarca RRP inclusa de fábrica</li>
+            </ul>
+            <button class="btn-select" onclick="selecionarPlano('App Currículo', 15.00)">Selecionar</button>
+        </div>
+    </div>
+
+    <script>
+        function selecionarPlano(nome, preco) {
+            localStorage.setItem('rrp_plano_nome', nome);
+            localStorage.setItem('rrp_plano_preco', preco);
+            // Avança para o aplicativo do formulário
+            window.location.href = 'formulario.html';
+        }
+    </script>
+</body>
+</html>
+<div class="config-trigger" style="right: 80px; font-size: 24px;" onclick="window.location.href='estudo-ia.html'">📖 Área de Estudo</div>

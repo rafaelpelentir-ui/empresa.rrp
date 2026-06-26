@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - RRP Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+    <div class="admin-wrapper-layout">
+        <div class="admin-top-bar">
+            <h2>Painel Corporativo & Editor A4 (ADM)</h2>
+            <button class="btn-exit" onclick="window.location.href='index.html'">Sair do ADM</button>
+        </div>
+
+        <!-- DOIS GRÁFICOS LADO A LADO -->
+        <div class="admin-dashboard-row">
+            <div class="admin-module">
+                <h3>Gráfico 1: Lucro Comercial Acumulado</h3>
+                <div class="chart-canvas-container">
+                    <canvas id="businessProfitChart"></canvas>
+                </div>
+            </div>
+
+            <div class="admin-module">
+                <h3>Gráfico 2: Fluxo de Pessoas Cadastradas</h3>
+                <div class="chart-canvas-container">
+                    <canvas id="peopleCountChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOVO PAINEL DE CONTROLE: LIVROS EMPRESTADOS NA ÁREA DE ESTUDOS -->
+        <div class="admin-module shadow-box" style="margin-top: 25px; margin-bottom: 25px;">
+            <h3>📚 Controle de Livros Emprestados (Área de Estudos)</h3>
+            <p class="workspace-tip">Acompanhe abaixo quais alunos pegaram livros de Ciências (Mar, Água, Terra, Ar) ou História (Pré-História, Atualmente).</p>
+            <div class="table-container-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome do Aluno</th>
+                            <th>Gmail do Aluno</th>
+                            <th>Livro Retirado</th>
+                            <th>Data do Empréstimo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-books-rows-container">
+                        <!-- Injetado dinamicamente via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- WORKSPACE DO GOOGLE DOCS -->
+        <div class="admin-dashboard-row">
+            <div class="admin-module" style="grid-column: span 2;">
+                <h3>Workspace de Edição do Currículo (Estilo Google Docs)</h3>
+                <div class="docs-toolbar">
+                    <button onclick="document.execCommand('bold')"><b>B</b></button>
+                    <button onclick="document.execCommand('italic')"><i>I</i></button>
+                    <button onclick="document.execCommand('underline')"><u>U</u></button>
+                </div>
+                <div id="live-google-docs-workspace" contenteditable="true">
+                    Escolha um cliente na lista abaixo para trabalhar no documento...
+                </div>
+                <div class="workspace-actions">
+                    <button class="btn-save-doc" onclick="salvarAlteracoes()">Salvar Alterações</button>
+                    <button class="btn-export-pdf" onclick="exportarPDF()">Exportar como PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BANCO DE DADOS E TABELA DE CLIENTES -->
+        <div class="admin-module table-module">
+            <h3>Banco de Dados de Leads e Contas Criadas</h3>
+            <input type="text" id="admin-search-input" onkeyup="filtrarNome()" placeholder="🔍 Pesquisar cliente por nome...">
+            <div class="table-container-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Gmail</th>
+                            <th>Senha</th>
+                            <th>Plano</th>
+                            <th>Histórico</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-rows-container"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let bancoGeral = JSON.parse(localStorage.getItem('rrp_storage_database')) || [];
+        let livrosEmprestados = JSON.parse(localStorage.getItem('rrp_livros_emprestados')) || [];
+        let clienteIndexAtivo = null;
+        let graficoLucroInstancia = null;
+        let graficoPessoasInstancia = null;
+
+        function renderizarTabelasECharts() {
+            // Renderiza tabela de clientes
+            const tbody = document.getElementById('admin-table-rows-container');
+            tbody.innerHTML = '';
+            if(bancoGeral.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">Nenhum usuário no banco.</td></tr>`;
+            } else {
+                bancoGeral.forEach((client, pos) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${client.name}</strong></td>
+                        <td>${client.email}</td>
+                        <td><code>${client.pass}</code></td>
+                        <td><span style="color:var(--cyan-primary)">${client.selectedPlan || 'Nenhum'}</span></td>
+                        <td>${client.historyDetails || 'Nenhum'}</td>
+                        <td>
+                            <button class="btn-action-table" onclick="carregarDocs(${pos})">Editar</button>
+                            <button class="btn-action-table" style="background-color: #da3637; margin-left: 5px;" onclick="deletarCliente(${pos})">❌ Excluir</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Renderiza tabela de livros emprestados
+            const tbodyLivros = document.getElementById('admin-books-rows-container');
+            tbodyLivros.innerHTML = '';
+            if(livrosEmprestados.length === 0) {
+                tbodyLivros.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-silver);">Nenhum livro retirado até o momento.</td></tr>`;
+            } else {
+                livrosEmprestados.forEach((item, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${item.aluno}</strong></td>
+                        <td>${item.gmail}</td>
+                        <td><span style="color: var(--gold-premium); font-weight: bold;">${item.livro}</span></td>
+                        <td>${item.data}</td>
+                        <td><button class="btn-action-table" style="background-color: var(--green-success);" onclick="devolverLivro(${index})">✓ Confirmar Devolução</button></td>
+                    `;
+                    tbodyLivros.appendChild(tr);
+                });
+            }
+
+            atualizarOsDoisGraficos();
+        }
+
+        function deletarCliente(pos) {
+            if(confirm(`Deseja apagar para sempre o cadastro de "${bancoGeral[pos].name}"?`)) {
+                bancoGeral.splice(pos, 1);
+                localStorage.setItem('rrp_storage_database', JSON.stringify(bancoGeral));
+                if(clienteIndexAtivo === pos) {
+                    document.getElementById('live-google-docs-workspace').innerHTML = "Escolha um cliente na lista abaixo...";
+                    clienteIndexAtivo = null;
+                }
+                renderizarTabelasECharts();
+            }
+        }
+
+        // REMOVE O EMPRÉSTIMO QUANDO O LIVRO FOR DEVOLVIDO
+        function devolverLivro(index) {
+            if(confirm('Confirmar que o aluno devolveu o livro físico para a estante?')) {
+                livrosEmprestados.splice(index, 1);
+                localStorage.setItem('rrp_livros_emprestados', JSON.stringify(livrosEmprestados));
+                renderizarTabelasECharts();
+            }
+        }
+
+        function carregarDocs(pos) {
+            clienteIndexAtivo = pos;
+            const client = bancoGeral[pos];
+            document.getElementById('live-google-docs-workspace').innerHTML = client.customCompiledHTML || `<h2>${client.name}</h2><p>${client.historyDetails}</p>`;
+        }
+
+        function salvarAlteracoes() {
+            if(clienteIndexAtivo === null) return alert('Selecione um cliente.');
+            bancoGeral[clienteIndexAtivo].customCompiledHTML = document.getElementById('live-google-docs-workspace').innerHTML;
+            localStorage.setItem('rrp_storage_database', JSON.stringify(bancoGeral));
+            alert('Salvo com sucesso!');
+        }
+
+        function exportarPDF() {
+            if(clienteIndexAtivo === null) return alert('Selecione um cliente.');
+            const element = document.getElementById('live-google-docs-workspace');
+            html2pdf().set({ margin: 15, filename: `curriculo.pdf` }).from(element).save();
+        }
+
+        function filtrarNome() {
+            const query = document.getElementById('admin-search-input').value.toUpperCase();
+            const rows = document.getElementById('admin-table-rows-container').getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                const txt = rows[i].innerText || rows[i].textContent;
+                rows[i].style.display = (txt.toUpperCase().indexOf(query) > -1) ? "" : "none";
+            }
+        }
+
+        function atualizarOsDoisGraficos() {
+            const ctxLucro = document.getElementById('businessProfitChart').getContext('2d');
+            let lucroTotal = bancoGeral.reduce((total, obj) => total + (obj.financialValue || 0), 0);
+            
+            if(graficoLucroInstancia) graficoLucroInstancia.destroy();
+            graficoLucroInstancia = new Chart(ctxLucro, {

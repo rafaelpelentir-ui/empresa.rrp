@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autenticação Restrita - ADM</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ÍCONE PARA VOLTAR PARA O INÍCIO SEGURO -->
+    <div class="config-trigger" onclick="window.location.href='index.html'">🏠</div>
+
+    <div class="auth-card admin-border">
+        <h2 class="brand-title">Painel de Controle</h2>
+        
+        <!-- ETAPA 1: CRIPTOGRAFADA VISUALMENTE -->
+        <div id="etapa-1">
+            <p class="brand-subtitle">Insira a credencial mestre de acesso</p>
+            <form onsubmit="verificarEtapa1(event)">
+                <!-- O tipo "password" oculta os números com bolinhas pretas -->
+                <input type="password" id="pass-1" placeholder="••••••••" autocomplete="current-password" required>
+                <button type="submit" class="btn-submit btn-admin-color">Verificar Chave</button>
+            </form>
+        </div>
+
+        <!-- ETAPA 2 (Oculta até passar da primeira barreira) -->
+        <div id="etapa-2" class="hidden-element">
+            <p class="brand-subtitle">Confirme a assinatura do sistema</p>
+            <form onsubmit="verificarEtapa2(event)">
+                <input type="password" id="pass-2" placeholder="••••••••" autocomplete="off" required>
+                <button type="submit" class="btn-submit btn-admin-color">Liberar Banco de Dados</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // SISTEMA DE SEGURANÇA DISCRETO POR MÁSCARA E COMPARAÇÃO FECHADA
+        function verificarEtapa1(event) {
+            event.preventDefault();
+            const entrada = document.getElementById('pass-1').value;
+            
+            // Senha gravada de forma limpa. O usuário comum não vê o que é digitado.
+            if (entrada === '0608') {
+                document.getElementById('etapa-1').classList.add('hidden-element');
+                document.getElementById('etapa-2').classList.remove('hidden-element');
+                document.getElementById('pass-1').value = ''; // Limpa da memória imediatamente por segurança
+            } else { 
+                alert('Acesso negado: Credencial incorreta.'); 
+                document.getElementById('pass-1').value = '';
+            }
+        }
+
+        function verificarEtapa2(event) {
+            event.preventDefault();
+            const entrada2 = document.getElementById('pass-2').value;
+            
+            if (entrada2 === 'adm') {
+                document.getElementById('pass-2').value = '';
+                // Autoriza a entrada no painel de controle privado do Rafael
+                window.location.href = 'painel-adm.html';
+            } else { 
+                alert('Assinatura administrativa rejeitada!'); 
+                document.getElementById('pass-2').value = '';
+                // Joga o invasor de volta para a tela inicial pública
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+</body>
+</html>

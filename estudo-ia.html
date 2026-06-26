@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área de Estudos - RRP Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .study-container { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 2fr; gap: 25px; }
+        @media (max-width: 850px) { .study-container { grid-template-columns: 1fr; } }
+        .study-card { background-color: var(--dark-bg-card); border: 1px solid var(--border-slate); border-radius: 8px; padding: 25px; margin-bottom: 25px; }
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 15px; }
+        .book-item { background-color: var(--dark-bg-main); border: 1px solid var(--border-slate); padding: 15px; border-radius: 6px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
+        .book-title { font-weight: bold; font-size: 14px; color: var(--text-white); margin-bottom: 5px; }
+        .book-cat { font-size: 11px; color: var(--cyan-primary); margin-bottom: 10px; text-transform: uppercase; }
+        .btn-borrow { background-color: var(--cyan-primary); color: white; border: none; padding: 8px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; width: 100%; margin-top: 10px; }
+        .exam-list { list-style: none; margin-top: 10px; }
+        .exam-item { background: var(--dark-bg-main); padding: 12px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid var(--gold-premium); font-size: 13.5px; }
+        .essay-area { width: 100%; height: 150px; background-color: var(--dark-bg-input); border: 1px solid var(--border-slate); color: white; padding: 12px; border-radius: 6px; resize: none; font-size: 14px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- BOTÃO PARA VOLTAR PARA O HOME -->
+    <div class="config-trigger" onclick="window.location.href='planos.html'">🏠</div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <h1 class="main-title">RRP ÁREA DE ESTUDOS</h1>
+        <p class="sub-title">Preparação Inteligente • Vestibulares & Conhecimento</p>
+    </div>
+
+    <div class="study-container">
+        <!-- BARRA LATERAL: PROVAS E REDAÇÃO -->
+        <div class="left-panel">
+            <div class="study-card">
+                <h3>📝 Prova Paraná</h3>
+                <ul class="exam-list">
+                    <div class="exam-item"><b>Matemática e Ciências da Natureza</b><br><small>Última edição realizada • 20 Questões Comentadas</small></div>
+                    <div class="exam-item"><b>Linguagens e Ciências Humanas</b><br><small>Gabarito Oficial e Caderno de Questões Otimizado</small></div>
+                </ul>
+            </div>
+
+            <div class="study-card">
+                <h3>🎓 Conteúdo ENEM</h3>
+                <ul class="exam-list">
+                    <div class="exam-item"><b>Simulado Completo Humana/Exatas</b><br><small>Cronômetro integrado de 4h30min</small></div>
+                    <div class="exam-item"><b>Banco de Redações Nota 1000</b><br><small>Exemplos reais analisados por nossa IA</small></div>
+                </ul>
+            </div>
+
+            <div class="study-card">
+                <h3>✍️ Laboratório de Redação</h3>
+                <p style="font-size: 12.5px; color: var(--text-silver);">Tema da Semana: O impacto das transformações climáticas na sociedade moderna.</p>
+                <textarea class="essay-area" placeholder="Comece a digitar o rascunho da sua redação aqui..."></textarea>
+                <button class="btn-submit" style="margin-top: 10px; background-color: var(--green-success);" onclick="alert('Redação enviada para análise da IA!')">Enviar para Correção</button>
+            </div>
+        </div>
+
+        <!-- PAINEL PRINCIPAL: CANTO DO LIVRO COM OS SEUS TEMAS -->
+        <div class="right-panel">
+            <div class="study-card">
+                <h3>📚 O Canto do Livro</h3>
+                <p style="font-size: 13.5px; color: var(--text-silver); margin-top: 5px;">Escolha e pegue emprestado livros técnicos para aprofundar seu conhecimento de Ciências e História.</p>
+                
+                <div class="book-grid">
+                    <!-- LIVRO 1 -->
+                    <div class="book-item">
+                        <div>
+                            <div class="book-cat">Ciências</div>
+                            <div class="book-title">Mar e Água</div>
+                            <p style="font-size: 11.5px; color: var(--text-silver);">Estudo sobre as correntes oceânicas e ecossistemas hídricos.</p>
+                        </div>
+                        <button class="btn-borrow" onclick="pegarEmprestado('Mar e Água')">Pegar Emprestado</button>
+                    </div>
+
+                    <!-- LIVRO 2 -->
+                    <div class="book-item">
+                        <div>
+                            <div class="book-cat">Ciências</div>
+                            <div class="book-title">A Terra e o Ar</div>
+                            <p style="font-size: 11.5px; color: var(--text-silver);">Análise das camadas da atmosfera e geologia terrestre.</p>
+                        </div>
+                        <button class="btn-borrow" onclick="pegarEmprestado('A Terra e o Ar')">Pegar Emprestado</button>
+                    </div>
+
+                    <!-- LIVRO 3 -->
+                    <div class="book-item">
+                        <div>
+                            <div class="book-cat">História</div>
+                            <div class="book-title">A Pré-História</div>
+                            <p style="font-size: 11.5px; color: var(--text-silver);">As origens da humanidade, ferramentas de pedra e evolução.</p>
+                        </div>
+                        <button class="btn-borrow" onclick="pegarEmprestado('A Pré-História')">Pegar Emprestado</button>
+                    </div>
+
+                    <!-- LIVRO 4 -->
+                    <div class="book-item">
+                        <div>
+                            <div class="book-cat">História</div>
+                            <div class="book-title">Atualmente</div>
+                            <p style="font-size: 11.5px; color: var(--text-silver);">A sociedade global contemporânea, internet e geopolítica.</p>
+                        </div>
+                        <button class="btn-borrow" onclick="pegarEmprestado('Atualmente')">Pegar Emprestado</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function pegarEmprestado(nomeLivro) {
+            const usuario = JSON.parse(localStorage.getItem('rrp_usuario_atual'));
+            if (!usuario) {
+                alert('Por favor, faça o login novamente para registrar seu empréstimo.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Registra o empréstimo vinculando o nome do livro e o nome de quem pegou
+            let emprestimos = JSON.parse(localStorage.getItem('rrp_livros_emprestados')) || [];
+            emprestimos.push({
+                aluno: usuario.name,
+                gmail: usuario.email,
+                livro: nomeLivro,
+                data: new Date().toLocaleDateString('pt-BR')
+            });
+            localStorage.setItem('rrp_livros_emprestados', JSON.stringify(emprestimos));
+
+            alert(`Sucesso! O livro "${nomeLivro}" foi associado à sua conta. Retire seu material no suporte com o Rafael.`);
+        }
+    </script>
+</body>
+</html>

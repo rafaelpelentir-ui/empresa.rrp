@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RRP Hub de Carreiras</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+    <!-- ÍCONE DE ENGRENAGEM (CONFIGURAÇÕES) -->
+    <div id="config-btn" class="config-trigger" onclick="toggleSettingsModal()">⚙️</div>
+
+    <!-- MODAL DE CONFIGURAÇÃO COMPLETO E FUNCIONAL -->
+    <div id="settings-modal" class="modal-overlay">
+        <div class="modal-box">
+            <span class="modal-close-btn" onclick="toggleSettingsModal()">&times;</span>
+            <h3 data-i18n="config_title">⚙️ Configurações do App</h3>
+            
+            <!-- ABA INTERNA 1: IDIOMAS -->
+            <div class="config-section">
+                <label for="app-language" data-i18n="select_lang_label">🌐 Idioma / Language:</label>
+                <select id="app-language" onchange="changeAppLanguage(this.value)">
+                    <option value="pt">Português</option>
+                    <option value="en">English</option>
+                    <option value="es">Español</option>
+                </select>
+            </div>
+
+            <!-- ABA INTERNA 2: TAMANHO DA TELA (FONTE) -->
+            <div class="config-section">
+                <label for="screen-size-select" data-i18n="screen_size_label">📱 Tamanho da Tela (Fonte):</label>
+                <select id="screen-size-select" onchange="changeFontSize(this.value)">
+                    <option value="small" data-i18n="opt_small">Pequena (Compacta)</option>
+                    <option value="medium" selected data-i18n="opt_medium">Média (Padrão)</option>
+                    <option value="large" data-i18n="opt_large">Grande (Ampliada)</option>
+                </select>
+            </div>
+
+            <!-- ABA INTERNA 3: SOBRE O APP -->
+            <div class="config-section about-box">
+                <h5 data-i18n="about_title">ℹ️ Sobre o App</h5>
+                <p data-i18n="about_desc">O RRP Hub de Carreiras é uma plataforma inteligente projetada para otimizar currículos profissionais usando IA corporativa avançada e layouts de alta conversão.</p>
+                <p class="version-text">Versão 2.4.0 • © Rafael Ribeiro Pelentir</p>
+            </div>
+
+            <div class="admin-divider"></div>
+            
+            <!-- ACESSO RESTRICTO ADM -->
+            <h4 data-i18n="restricted_area">🔒 Área Restrita</h4>
+            <button class="btn-primary" onclick="startAdminFlow()" data-i18n="btn_enter_adm">Entrar como ADM</button>
+        </div>
+    </div>
+
+    <!-- TELA 1: LOGIN INICIAL -->
+    <div id="screen-auth" class="app-screen active">
+        <div class="auth-card">
+            <h1 class="brand-title">RRP HUB DE CARREIRAS</h1>
+            <p class="brand-subtitle" data-i18n="brand_sub">Inteligência Artificial & Direcionamento Profissional</p>
+            <div class="form-wrapper">
+                <h2 data-i18n="welcome_title">Seja bem-vindo, se sinta em casa!</h2>
+                <p class="form-description" data-i18n="create_account_desc">Crie uma conta forte para garantir a segurança dos seus dados.</p>
+                <form id="auth-form" onsubmit="executeUserRegistration(event)">
+                    <input type="text" id="user-fullname" placeholder="Nome Completo" required>
+                    <input type="email" id="user-email" placeholder="E-mail do Gmail" required>
+                    <input type="password" id="user-password" placeholder="Senha forte (mínimo 8 caracteres)" minlength="8" required>
+                    <span class="security-badge" data-i18n="security_badge">🔒 Seus dados profissionais estão criptografados</span>
+                    <button type="submit" class="btn-submit" data-i18n="btn_register">Criar Conta e Ver Planos</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA 2: LOGIN DO ADM (ETAPA 1: SENHA 0608) -->
+    <div id="screen-adm-login-1" class="app-screen">
+        <div class="auth-card admin-border">
+            <h2 class="brand-title" data-i18n="adm_auth_title">Autenticação ADM</h2>
+            <p class="brand-subtitle" data-i18n="adm_step1_sub">Insira a primeira senha mestre</p>
+            <form onsubmit="executeAdminStep1(event)">
+                <input type="password" id="admin-key-input-1" placeholder="Digite a senha (0608)" required>
+                <button type="submit" class="btn-submit btn-admin-color" data-i18n="btn_verify">Verificar Chave</button>
+                <button type="button" class="btn-secondary" onclick="navigateTo('screen-auth')" data-i18n="btn_back">Voltar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TELA 2.5: LOGIN DO ADM (ETAPA 2: DIGITAR "adm") -->
+    <div id="screen-adm-login-2" class="app-screen">
+        <div class="auth-card admin-border">
+            <h2 class="brand-title" data-i18n="adm_auth_title">Autenticação ADM</h2>
+            <p class="brand-subtitle" data-i18n="adm_step2_sub">Confirme a sua identidade administrativa</p>
+            <form onsubmit="executeAdminStep2(event)">
+                <input type="password" id="admin-key-input-2" placeholder="Digite a palavra chave (adm)" required>
+                <button type="submit" class="btn-submit btn-admin-color" data-i18n="btn_access_panel">Acessar Painel</button>
+                <button type="button" class="btn-secondary" onclick="navigateTo('screen-auth')" data-i18n="btn_back">Voltar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TELA 3: CATÁLOGO DE PLANOS -->
+    <div id="screen-plans" class="app-screen">
+        <div class="catalog-header">
+            <h1 class="main-title">RAFAEL RIBEIRO</h1>
+            <p class="sub-title">PELENTIR • CURRÍCULOS IA</p>
+        </div>
+
+        <div class="plans-grid">
+            <!-- PLANO SÓCIO (DESTAQUE DOURADO) -->
+            <div class="plan-box socio-card">
+                <div class="vip-ribbon" data-i18n="tag_socio">SÓCIO RECORRENTE</div>
+                <h3 class="plan-name" data-i18n="title_socio">Plano Sócio 🥇</h3>
+                <div class="plan-price"><span class="currency">R$</span> 16,00<span class="period" data-i18n="per_month">/ mês</span></div>
+                <div class="plan-badge-advantages" data-i18n="adv_socio">🥇 <b>Vantagem Suprema:</b> Altere e acrescente tudo o que você quiser no seu próprio currículo de forma ilimitada todos os meses! Sem taxas extras por alterações.</div>
+                <ul class="features-list">
+                    <li data-i18n="f_socio_1">Seja sócio ativo da nossa plataforma</li>
+                    <li data-i18n="f_socio_2">3 Certificados Profissionais a cada 2 semanas</li>
+                    <li data-i18n="f_socio_3">Atualizações e revisões livres e ilimitadas</li>
+                    <li data-i18n="f_all_logo">Logomarca RRP inclusa sem custos</li>
+                </ul>
+                <button class="btn-select btn-gold-action" onclick="openPlanCheckout('Plano Sócio', 16.00)" data-i18n="btn_select_socio">Selecionar Sócio</button>
+            </div>
+
+            <!-- PLANO SIMPLES -->
+            <div class="plan-box">
+                <h3 class="plan-name" data-i18n="title_simples">Simples</h3>
+                <div class="plan-price"><span class="currency">R$</span> 8,00</div>
+                <div class="plan-badge-advantages" data-i18n="adv_simples">✓ <b>Vantagem Comercial:</b> Formatação rápida e limpa focado no mercado operacional clássico.</div>
+                <ul class="features-list">
+                    <li data-i18n="f_simples_1">Dados básicos completos</li>
+                    <li data-i18n="f_simples_2">Até 4 experiências profissionais</li>
+                    <li data-i18n="f_simples_3">Adicional: +R$ 4,00 por experiência extra</li>
+                    <li data-i18n="f_all_logo">Logomarca RRP inclusa no documento</li>
+                </ul>
+                <button class="btn-select" onclick="openPlanCheckout('Simples', 8.00)" data-i18n="btn_select_standard">Selecionar</button>
+            </div>
+
+            <!-- PLANO APP CURRÍCULO -->
+            <div class="plan-box highlight-blue">
+                <h3 class="plan-name" data-i18n="title_app">App Currículo</h3>
+                <div class="plan-price"><span class="currency">R$</span> 15,00</div>
+                <div class="plan-badge-advantages" data-i18n="adv_app">⚡ <b>Vantagem de Mercado:</b> Palavras-chave exatas da área Tech para vencer sistemas de triagem robóticos (ATS).</div>
+                <ul class="features-list">
+                    <li data-i18n="f_app_1">Focado em Programação / Mercado Tech</li>
+                    <li data-i18n="f_app_2">Envio automatizado para até 3 lugares/empresas</li>
+                    <li data-i18n="f_app_3">Adicional: +R$ 3,00 por envio extra</li>
+                    <li data-i18n="f_all_logo">Logomarca RRP inclusa de fábrica</li>
+                </ul>
+                <button class="btn-select" onclick="openPlanCheckout('App Currículo', 15.00)" data-i18n="btn_select_standard">Selecionar</button>
+            </div>
+
+            <!-- PLANO EXPRESSO VIP -->
+            <div class="plan-box highlight-purple">
+                <div class="vip-badge-tag">VIP</div>
+                <h3 class="plan-name" data-i18n="title_expresso">Expresso</h3>
+                <div class="plan-price"><span class="currency">R$</span> 18,00</div>
+                <div class="plan-badge-advantages" data-i18n="adv_expresso">🤖 <b>Vantagem Tecnológica:</b> Processado por Inteligência Artificial avançada sob design estético exclusivo.</div>
+                <ul class="features-list">
+                    <li data-i18n="f_expresso_1">Criado 100% completo por Inteligência Artificial</li>
+                    <!DOCTYPE html>
+                    <html lang="pt-BR">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>RRP Hub de Carreiras - Login</title>
+                        <link rel="stylesheet" href="style.css">
+                    </head>
+                    <body>
+                    
+                        <!-- ÍCONE DE CONFIGURAÇÃO (FERRUGEM) -->
+                        <div class="config-trigger" onclick="window.location.href='login-adm.html'">⚙️</div>
+                    
+                        <div class="auth-card">
+                            <h1 class="brand-title">RRP HUB DE CARREIRAS</h1>
+                            <p class="brand-subtitle">Inteligência Artificial & Direcionamento Profissional</p>
+                            <div class="form-wrapper">
+                                <h2>Seja bem-vindo, se sinta em casa!</h2>
+                                <p class="form-description">Crie uma conta para acessar o catálogo de soluções.</p>
+                                <form onsubmit="salvarLoginEAvançar(event)">
+                                    <input type="text" id="user-fullname" placeholder="Nome Completo" required>
+                                    <input type="email" id="user-email" placeholder="E-mail do Gmail" required>
+                                    <input type="password" id="user-password" placeholder="Senha forte (mínimo 8 caracteres)" minlength="8" required>
+                                    <span class="security-badge">🔒 Conexão criptografada e segura</span>
+                                    <button type="submit" class="btn-submit">Criar Conta e Ver Planos</button>
+                                </form>
+                            </div>
+                        </div>
+                    
+                        <script>
+                            function salvarLoginEAvançar(event) {
+                                event.preventDefault();
+                                const usuario = {
+                                    name: document.getElementById('user-fullname').value,
+                                    email: document.getElementById('user-email').value,
+                                    pass: document.getElementById('user-password').value,
+                                    selectedPlan: '', financialValue: 0, historyDetails: ''
+                                };
+                                // Guarda na memória do navegador para usar nas próximas abas
+                                localStorage.setItem('rrp_usuario_atual', JSON.stringify(usuario));
+                                // Avança para o próximo aplicativo/aba real
+                                window.location.href = 'planos.html';
+                            }
+                        </script>
+                    </body>
+                    </html>
+                    <!-- MUDANÇA: O ÍCONE DA ENGRENAGEM AGORA ABRE DIRETAMENTE O APLICATIVO DE CONFIGURAÇÃO DE IDIOMAS -->
+<div class="config-trigger" onclick="window.location.href='idiomas.html'">⚙️</div>

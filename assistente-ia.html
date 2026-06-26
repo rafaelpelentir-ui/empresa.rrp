@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente IA - RRP Hub</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .chat-container {
+            background-color: var(--dark-bg-card);
+            border: 1px solid var(--border-slate);
+            border-radius: 8px;
+            max-width: 600px;
+            margin: 30px auto;
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .message {
+            padding: 10px 14px;
+            border-radius: 8px;
+            max-width: 80%;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .message.bot {
+            background-color: #21262d;
+            color: #f0f6fc;
+            align-self: flex-start;
+            border-left: 3px solid var(--cyan-primary);
+        }
+        .message.user {
+            background-color: #1f6feb;
+            color: white;
+            align-self: flex-end;
+        }
+        .chat-input-area {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--border-slate);
+            gap: 10px;
+        }
+        .chat-input-area input { margin-bottom: 0; }
+        .chat-input-area button { width: auto; padding: 0 20px; background-color: var(--green-success); border: none; color: white; border-radius: 6px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="config-trigger" onclick="window.location.href='planos.html'">🏠</div>
+
+    <div class="chat-container">
+        <div style="padding: 15px; border-bottom: 1px solid var(--border-slate); text-align: center;">
+            <h3 style="color: #f0f6fc; margin-bottom: 2px;">🤖 Assistente Virtual RRP</h3>
+            <p style="font-size: 12px; color: var(--text-silver);">Pergunte qualquer coisa sobre currículos e carreira</p>
+        </div>
+        
+        <div class="chat-messages" id="chat-box">
+            <div class="message bot">Olá! Eu sou a Inteligência Artificial do RRP Hub de Carreiras. Como posso te ajudar hoje? Pode me perguntar sobre dicas de vagas, como melhorar seu texto ou dúvidas sobre nossos planos!</div>
+        </div>
+
+        <form class="chat-input-area" onsubmit="enviarMensagemIA(event)">
+            <input type="text" id="msg-input" placeholder="Digite sua pergunta aqui..." required>
+            <button type="submit">Enviar</button>
+        </form>
+    </div>
+
+    <script>
+        function enviarMensagemIA(event) {
+            event.preventDefault();
+            const input = document.getElementById('msg-input');
+            const chatBox = document.getElementById('chat-box');
+            const pergunta = input.value.trim();
+            if(!pergunta) return;
+
+            chatBox.innerHTML += `<div class="message user">${pergunta}</div>`;
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            setTimeout(() => {
+                let resposta = "Entendi o seu ponto! Como especialista no RRP Hub de Carreiras, recomendo colocar palavras-chave fortes no seu currículo e focar nas suas principais conquistas profissionais. O Rafael pode formatar isso perfeitamente para você no suporte!";
+                
+                const textoMini = pergunta.toLowerCase();
+                if(textoMini.includes('preço') || textoMini.includes('valor') || textoMini.includes('plano') || textoMini.includes('custo') || textoMini.includes('quanto')) {
+                    resposta = "Temos excelentes opções: o Plano Simples por R$ 8,00, o App Currículo focado em Tech por R$ 15,00 e o Expresso VIP criado por IA por R$ 18,00. Além do nosso exclusivo Plano Sócio por R$ 16,00/mês com atualizações ilimitadas e 3 certificados profissionais a cada 2 semanas!";
+                } else if(textoMini.includes('prazo') || textoMini.includes('tempo') || textoMini.includes('entrega') || textoMini.includes('dia')) {
+                    resposta = "O nosso prazo oficial padrão de entrega para qualquer modelo de currículo é de até 6 dias úteis após o envio dos dados no formulário!";
+                } else if(textoMini.includes('pix') || textoMini.includes('pagar') || textoMini.includes('cartao')) {
+                    resposta = "Para manter o processo ágil e seguro para o sistema, os pagamentos são aceitos exclusivamente via PIX.";
+                } else if(textoMini.includes('certificado')) {
+                    resposta = "No Plano Sócio de R$ 16,00 por mês, você tem o direito exclusivo de receber 3 certificados profissionais a cada 2 semanas para turbinar seu portfólio!";
+                }
+
+                chatBox.innerHTML += `<div class="message bot">${resposta}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 600);
+        }
+    </script>
+</body>
+</html>
